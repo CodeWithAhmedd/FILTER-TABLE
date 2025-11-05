@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Filterable Data Table</title>
+  <style>
+    /* Page & card */
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(180deg, #eef2f7 0%, #f8fbff 100%);
+      margin: 0;
+      padding: 40px;
+      color: #333;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 24px;
+      box-shadow: 0 6px 20px rgba(20,40,60,0.08);
+    }
+
+    h2 {
+      margin-top: 0;
+      color: #1a73e8;
+    }
+
+    /* Search row */
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      align-items: center;
+    }
+    #searchInput {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid #d0d7e3;
+      border-radius: 8px;
+      font-size: 15px;
+      outline: none;
+      transition: box-shadow .15s, border-color .15s;
+    }
+    #searchInput:focus {
+      box-shadow: 0 4px 16px rgba(26,115,232,0.12);
+      border-color: #1a73e8;
+    }
+    #clearBtn {
+      background: #1a73e8;
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    #clearBtn:hover { opacity: 0.95; }
+
+    /* Table */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+      overflow: hidden;
+      border-radius: 8px;
+    }
+    thead th {
+      text-align: left;
+      padding: 12px 14px;
+      background: linear-gradient(90deg,#1a73e8,#3b82f6);
+      color: #fff;
+      font-weight: 600;
+      position: sticky;
+      top: 0;
+    }
+    tbody td {
+      padding: 12px 14px;
+      border-bottom: 1px solid #eef2f7;
+      background: #fff;
+    }
+    tbody tr:nth-child(odd) td {
+      background: #fcfdff;
+    }
+    tbody tr:hover td {
+      background: #f1f7ff;
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 14px;
+      color: #666;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .search-row { flex-direction: column; align-items: stretch; }
+      thead { display: none; }
+      tbody td {
+        display: block;
+        width: 100%;
+      }
+      tbody tr {
+        margin-bottom: 10px;
+        display: block;
+        border-radius: 8px;
+        box-shadow: 0 4px 10px rgba(20,40,60,0.04);
+      }
+      tbody td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        display: inline-block;
+        width: 100%;
+        margin-bottom: 6px;
+        color: #1f2937;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Filterable Data Table</h2>
+
+    <div class="search-row">
+      <input id="searchInput" type="text" placeholder="Search by name, category or type..." />
+      <button id="clearBtn" type="button">Clear</button>
+    </div>
+
+    <table id="dataTable" role="table" aria-label="Data table">
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Category</th>
+          <th>Type</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td data-label="Name">Ali Khan</td><td data-label="Category">Student</td><td data-label="Type">Full-time</td></tr>
+        <tr><td data-label="Name">Sara Ahmed</td><td data-label="Category">Teacher</td><td data-label="Type">Part-time</td></tr>
+        <tr><td data-label="Name">Bilal Iqbal</td><td data-label="Category">Student</td><td data-label="Type">Part-time</td></tr>
+        <tr><td data-label="Name">Hina Malik</td><td data-label="Category">Admin</td><td data-label="Type">Full-time</td></tr>
+      </tbody>
+    </table>
+
+    <div id="noResults" class="no-results" style="display:none;">No matching rows found.</div>
+  </div>
+
+  <script>
+    // Beginner-style clear and simple JavaScript
+    var searchInput = document.getElementById('searchInput');
+    var clearBtn = document.getElementById('clearBtn');
+    var table = document.getElementById('dataTable');
+    var tbody = table.tBodies[0];
+    var rows = tbody.rows;
+    var noResults = document.getElementById('noResults');
+
+    // Filter function - called on input
+    function filterTable() {
+      var filter = searchInput.value.toLowerCase().trim();
+      var anyVisible = false;
+
+      for (var i = 0; i < rows.length; i++) {
+        var cells = rows[i].getElementsByTagName('td');
+        var match = false;
+
+        // check each cell for the search text
+        for (var j = 0; j < cells.length; j++) {
+          var text = cells[j].textContent.toLowerCase();
+          if (text.indexOf(filter) !== -1) { // includes check for beginners
+            match = true;
+            break;
+          }
+        }
+
+        // show or hide row
+        if (match) {
+          rows[i].style.display = '';
+          anyVisible = true;
+        } else {
+          rows[i].style.display = 'none';
+        }
+      }
+
+      // Show "no results" message if nothing visible
+      if (anyVisible) {
+        noResults.style.display = 'none';
+      } else {
+        noResults.style.display = '';
+      }
+    }
+
+    // Clear function
+    function clearSearch() {
+      searchInput.value = '';
+      filterTable();
+      searchInput.focus();
+    }
+
+    // Events
+    searchInput.addEventListener('input', filterTable);
+    clearBtn.addEventListener('click', clearSearch);
+
+    // run once to ensure state is consistent on load
+    filterTable();
+  </script>
+</body>
+</html>
